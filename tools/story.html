@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When High Performance screen sharing crackles</title>
+<style>
+:root{--ink:#102e39;--mute:#47616b;--paper:#fbfbf7;--sea:#00756c;--rust:#b44016;--rule:#ccd9d5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.52 -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+main{margin:auto;max-width:1020px;padding:44px 36px 65px}header,footer{display:flex;gap:1em;justify-content:space-between;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:14px}
+header,.tag{font:600 13px/1.35 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--sea)}
+h1,h2,p{margin:0 0 16px}h1{font:500 clamp(40px,6.2vw,70px)/1.04 Georgia,serif;letter-spacing:-.045em;max-width:850px;margin:48px 0 20px}
+h2{font:500 clamp(29px,4vw,38px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:12px 0 18px}
+p{max-width:790px} .lead{font-size:clamp(19px,2.5vw,23px);max-width:830px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:32px 0 48px}.metrics div{border-top:1px solid var(--rule);padding-top:14px}
+strong.num{display:block;font:500 clamp(32px,5vw,54px)/1.2 Georgia,serif;color:var(--sea);font-variant-numeric:tabular-nums}
+section{border-top:1px solid var(--rule);padding:34px 0 24px}figure{margin:16px 0}img{display:block;width:100%}
+small,footer,figcaption,.metrics{color:var(--mute);font-size:15px}figcaption{margin:10px 0}
+button,select{font:inherit;background:white;color:var(--ink);padding:7px 12px;border:1px solid #9fb5b1;border-radius:7px}button{cursor:pointer}button:hover{background:#e5f4f0}
+input{width:100%;accent-color:var(--sea);cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}button,select{font-size:15px}
+.panel{margin:22px 0 12px;background:#fff;border:1px solid var(--rule);padding:20px;border-radius:12px}
+#bars{width:100%;height:180px;display:block;margin:12px 0 4px;cursor:crosshair} #selected{font:500 15px/1.5 ui-monospace,monospace}
+#note{font-size:17px;min-height:3em;margin:10px 0 0}#detail{margin-top:8px;display:block}#verdict{font-weight:650}#index{margin-left:auto}
+a{color:var(--sea)}.rust{color:var(--rust)}.sea{color:var(--sea)}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:9px 4px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}
+@media(max-width:640px){main{padding:24px 16px}header{font-size:11px}h1{margin-top:30px}.metrics{gap:12px;font-size:13px}.panel{padding:12px}#bars{height:138px}table{font-size:13px}#index{width:100%;margin:0}button{min-height:40px}}
+@page {size:A4;margin:15mm 17mm 18mm;@bottom-left{content:"LOOKING GLASS    /    ARD AUDIO    ·    22 DEC 2026";font:9pt Helvetica;color:#47616b}@bottom-right{content:counter(page) "    /    " counter(pages);font:9pt Helvetica;color:#47616b}}
+.printcase{display:none}
+@media print{*{print-color-adjust:exact}main{padding:0}body{font-size:11.5pt;line-height:1.42}h2{font-size:23pt}.lead{font-size:15pt}th,td{padding:7px}.printcase{display:block}h1{margin-top:22px;font-size:36pt}section{padding:16px 0}#explore,.controls{display:none}.metrics{margin:16px 0}.metrics strong.num{font-size:30pt}#comparison,#cycle{break-before:page}figure{break-inside:avoid}img{max-height:430px;object-fit:contain}footer{font-size:9pt;gap:5px}}
+</style>
+<main>
+<header><span>Looking Glass &nbsp; / &nbsp; Audio investigation</span><span>22 December 2026 &nbsp; · &nbsp; macOS 27.3</span></header>
+<h1>When High Performance screen sharing crackles</h1>
+<p class="lead">A steady tone on the Mac broke up on the receiving iPad. We used the sender’s audio trace to predict exactly which packets would carry a defect.</p>
+<div class="metrics">
+<div><strong class="num">1,294</strong>predicted defects, all observed</div>
+<div><strong class="num">0</strong>missed defects or false alarms in the matched windows</div>
+<div><strong class="num">0.85 ms</strong>more median headroom in the clean startup</div>
+</div>
+<section>
+<span class="tag">01 &nbsp; / &nbsp; The mechanism</span>
+<h2>A read can finish before the sound is ready</h2>
+<p>Every 10 ms, the system tap asks for 480 frames of sound. The writer supplies converted blocks of 139 or 140 frames. If the tap asks for more than the writer has delivered, the last part of the requested audio is unavailable.</p>
+<p>On one read the tap asked up to frame <b>8,104</b> and the latest logged write reached <b>8,080</b>. That predicts a missing tail of <b>24 frames</b>. The next source work began 76.5 µs after the read. The corresponding packet’s largest error was at sample <b>216</b>, exactly 24 samples before the common return at 240.</p>
+<p><small>Endpoints are exclusive. The common return position was calibrated on startup. All 1,019 later defects landed within one sample of a predicted edge.</small></p>
+</section>
+<div class="printcase">
+<span class="tag">02 &nbsp; / &nbsp; One measured read &nbsp; · &nbsp; Packet 61115</span>
+<svg width="100%" viewBox="0 0 670 151" style="display:block;margin-top:8px" font-family="Helvetica" font-size="15">
+<text x="0" y="28" fill="#173748">Requested</text>
+<rect x="105" y="8" width="540" height="27" fill="#173748" rx="2"/>
+<text x="120" y="27" fill="white">480 frames</text>
+<text x="0" y="71" fill="#173748">Available*</text>
+<rect x="105" y="51" width="513" height="27" fill="#00756c" rx="2"/>
+<text x="120" y="70" fill="white">456 frames</text>
+<rect x="618" y="51" width="27" height="27" fill="#b44016"/>
+<path d="M632 80V97H599" fill="none" stroke="#b44016"/>
+<text x="590" y="102" text-anchor="end" fill="#b44016">24 frames short (0.50 ms)</text>
+<text x="0" y="136" fill="#47616b" font-size="13">* From the last logged write. The internal ring buffer was not recorded.</text>
+</svg></div>
+<section id="explore">
+<span class="tag">02 &nbsp; / &nbsp; Inspect the measurements</span>
+<h2>Which packets would you expect to crackle?</h2>
+<p>Bars show the last logged write end minus the requested read end, in 48 kHz frames. <b class="rust">Below zero</b> means short. <b class="sea">At or above zero</b> means covered. Select a packet to check the independent receiver measurement.</p>
+<div class="panel">
+<div class="controls"><select aria-label="Trace window" id="windowSelect"><option value="start">Affected · startup</option><option value="early">Affected · early hold</option><option value="late">Affected · late hold</option><option value="clean-start">Clean · startup</option></select>
+<button id="prev">← Previous</button><button id="next">Next →</button><button id="short">Next shortfall</button><small id="index"></small></div>
+<svg id="bars" preserveAspectRatio="none" viewBox="0 0 800 200" role="img" aria-label="Signed margin for a moving window of packets"></svg>
+<input type="range" min="0" max="1171" value="2" id="slider" aria-label="Packet within trace">
+<div aria-live="polite"><div id="selected"></div><p id="note"></p><small id="detail"></small></div>
+</div>
+<small>The highlight selects one measured read. The slider spans the entire window. The trace records timing and sample ranges. It contains no tap audio.</small>
+</section>
+<section id="comparison">
+<span class="tag">03 &nbsp; / &nbsp; The control</span>
+<h2>Same block sizes, different headroom</h2>
+<p>We paired each read with the original audio packet by sample index. All 38 reads that ended exactly at the logged boundary were clean. In 1,104 short reads the next source work had yet to start when the read completed.</p>
+<table><thead><tr><th>Window</th><th>Eligible</th><th>Median margin</th><th>Short</th><th>Defects</th></tr></thead><tbody>
+<tr><td>Startup</td><td>1,172</td><td>+36</td><td>275</td><td>275</td></tr>
+<tr><td>Early hold</td><td>2,136</td><td>+36</td><td>511</td><td>511</td></tr>
+<tr><td>Late hold</td><td>2,136</td><td>+36</td><td>508</td><td>508</td></tr>
+<tr><td>Clean startup</td><td>988</td><td>+77</td><td>0</td><td>0</td></tr></tbody></table>
+<figure><img src="data:image/png;base64,@@MARGINS@@" alt="Every measured negative margin corresponds to a peak above the detector threshold. All other packets stay below it."></figure>
+</section>
+<section id="cycle">
+<span class="tag">04 &nbsp; / &nbsp; The 90 ms clue</span>
+<h2>Why the crackle keeps moving</h2>
+<p>In an earlier run, nine 10 ms packets spanned 3,969 source frames. That is one frame more than 31 blocks of 128. A small difference in clock rates moved the affected packet positions through the whole cycle roughly every 188 seconds. Different packets kept encountering the same vulnerable boundary.</p>
+<figure><img src="data:image/png;base64,@@TIMELINE@@" alt="Earlier run with peaks across ten minutes. Inferred phase advances regularly and wraps around the 128-frame cycle.">
+<figcaption>Separate, untraced Connection. Here 90 ms was the common spacing. In the traced case, intervening defects often split it into 20 and 70 ms.</figcaption></figure>
+<h2>What we’re asking Apple to check</h2>
+<p>Check how the screen-sharing audio tap chooses its initial safety margin and whether the requested end is covered before returning success. The evidence identifies a shortfall in the reproduced session. The exact returned samples and the calculation that selected the initial margin remain unobserved.</p>
+</section>
+<footer><span>macOS 27.3 (26C62) · Macmini9,1 → iPad diagnostic receiver</span><span>997 Hz test tone · 44.1 kHz source · 48 kHz tap</span></footer>
+</main>
+<script>
+const dataset=@@DATA@@;
+const get=id=>document.getElementById(id);
+const slider=get('slider'), selector=get('windowSelect'), bars=get('bars');
+let rows,first;
+function draw(i){
+  i=Math.max(0,Math.min(rows.length-1,Number(i)));
+  slider.value=i;
+  first=Math.max(0,Math.min(rows.length-80,i-40));
+  let svg='<rect x="0" y="154" width="800" height="46" fill="#fff3ed"/>';
+  for(let j=0;j<80;j++){
+    const val=rows[first+j][3],x=j*10;
+    if(first+j===i)svg+='<rect x="'+x+'" y="0" width="10" height="200" fill="#dae3ef"/>';
+    svg+='<rect x="'+(x+1)+'" width="8" y="'+(154-Math.max(0,val))+'" height="'+Math.max(1,Math.abs(val))+'" fill="'+(val<0?'#b44016':'#00756c')+'" opacity="'+(first+j===i?1:.64)+'"/>';
+  }
+  bars.innerHTML=svg+'<path d="M0 154H800" stroke="#183241"/><path d="M'+((i-first)*10+5)+' 0v200" stroke="#142a3b" stroke-width="2"/>';
+  const [unit,end,written,m,r,o,h,wait]=rows[i];
+  get('index').textContent=(i+1)+' / '+rows.length;
+  get('selected').textContent='Packet '+unit+'   ·   Margin '+(m>0?'+':'')+m+' frames';
+  get('note').textContent='Read end '+end+' · Write end '+written+'. '+(h?'Peak at sample '+o+'. Predicted edges '+(240+m)+' and 240.':'No peak detected.')+' Error ratio '+r.toFixed(4)+' (threshold 0.08).';
+  get('detail').textContent=wait>0?'Next source work began '+wait.toFixed(1)+' µs after read completion.':'The next source work had already begun at read completion.';
+  get('prev').disabled=i===0;get('next').disabled=i===rows.length-1;
+}
+function change(){rows=dataset[selector.value];slider.max=rows.length-1;const k=rows.findIndex(r=>r[3]<0);get('short').disabled=k<0;draw(Math.max(0,k))}
+selector.onchange=change;slider.oninput=()=>draw(slider.value);
+get('prev').onclick=()=>draw(+slider.value-1);get('next').onclick=()=>draw(+slider.value+1);
+get('short').onclick=()=>{const k=rows.findIndex((r,i)=>i>+slider.value&&r[3]<0);draw(k<0?rows.findIndex(r=>r[3]<0):k)};
+bars.onclick=e=>draw(first+Math.min(79,Math.floor(80*(e.clientX-bars.getBoundingClientRect().left)/bars.getBoundingClientRect().width)));
+change();
+</script>
+</html>
