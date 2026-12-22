@@ -1,0 +1,9 @@
+.archive/
+.build/
+dist/
+*.ktrace
+*.trace
+*.zip
+.DS_Store
+__pycache__/
+*.pyc
