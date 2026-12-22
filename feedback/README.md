@@ -1,5 +1,7 @@
 # Filing with Apple
 
+Submitted on 22 December 2026. Use the existing case for follow-up. These instructions preserve the original filing process. The file here is a template. The submitted attachment paragraph names both archives and includes the native replay command.
+
 Open [Feedback Assistant](https://feedbackassistant.apple.com/) or use the Feedback Assistant app. Choose a macOS bug report, then the closest available area for Screen Sharing or audio. Request routing to the Screen Sharing, AVConference and Core Audio HAL teams. The issue is intermittent across fresh starts and sustained in affected examples. No regression build is established.
 
 1. Use the first line of [Feedback-Assistant.txt](Feedback-Assistant.txt) as the title. Paste the remaining text as the description. It is written for a standalone report.

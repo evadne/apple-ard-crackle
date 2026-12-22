@@ -20,7 +20,11 @@ The replay reads original events and per-packet measurements. It checks continui
 - [Evidence index](evidence/README.md) explains the fields, event meanings and optional verification against native traces.
 - [Provenance](docs/provenance.md) connects the original experiments, builds and preserved inputs.
 
-## Report the issue
+## Status and next steps
+
+A macOS report was filed on 22 December 2026 with the measured evidence and native traces. The outstanding question is how the sender chooses its starting margin. [Can a receiver detect this?](docs/detection.md) describes the offline experiment, counterexamples and validation needed before an alert would be justified.
+
+## Report materials
 
 Use the [Feedback Assistant draft](feedback/Feedback-Assistant.txt) with the [filing notes](feedback/README.md). The [campaign copy](Campaign.md) explains why a 90 ms click can arise in a stream of 10 ms packets. The [release policy](docs/release.md) keeps native traces exclusive to Apple and lab logs private. This project records the evidence behind the report. Apple correspondence and filing identifiers are kept privately.
 

@@ -12,7 +12,7 @@ KIT = CAMPAIGN + """README.md replay.py docs/findings.md docs/provenance.md docs
 feedback/README.md feedback/Feedback-Assistant.txt evidence/README.md evidence/expected.txt
 evidence/SHA256SUMS reproducer/README.md reproducer/Source.swift reproducer/Detector.swift
 reproducer/build.sh reproducer/check_trace.py tools/check.sh tools/check-page.sh
-tools/print.sh tools/story.py tools/story.html tools/package.py""".split()
+tools/print.sh tools/story.py tools/story.html tools/package.py tools/receiver.py tools/check-receiver.py docs/detection.md""".split()
 
 
 def digest(path):

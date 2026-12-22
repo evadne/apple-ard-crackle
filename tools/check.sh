@@ -8,4 +8,5 @@ python3 -B tools/story.py .build/joined | cmp - index.html
 for file in evidence/traces/*.json.gz; do
     python3 -B reproducer/check_trace.py "$file"
 done
+python3 -B tools/check-receiver.py
 echo "Evidence, replay, explorer and trace checks passed."
