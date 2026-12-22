@@ -1,0 +1,2 @@
+Tue Dec 22 21:41:10 UTC 2026
+Before recording a fresh startup control, expect no shortages if the same sender produces a clean startup. Check writer and reader quantum and cadence separately. Expect median margin to exceed 70 tap frames (half the mean 139.32 frame publication) for uninterrupted safe coverage across the cycle. Test every usable packet in each trace, classify all outcomes and retain restarts. Classify by receiver measurements, never exclude a trace for its outcome. A few tightly overlapping completions may be ambiguous.

@@ -1,0 +1,12 @@
+window        reads   min   med   max  short   hits   FP   FN
+start          1172   -36    36   108    275    275    0    0
+early          2136   -37    36   108    511    511    0    0
+late           2136   -37    36   108    508    508    0    0
+clean-start     988     5    77   149      0      0    0    0
+1104/1294 deficits preceded the next Source client work section.
+Startup anchor 240. Within one sample on 1019 held-out hits:
+tail model 1019, common edge alone 501, reverse 501.
+A6F504BC-A9AB-4EC2-BDCD-98B9A7932DA7 61018 packets, 61005 eligible, 14502 peaks, top intervals (ms, count) [(20, 7823), (70, 5739), (50, 818), (90, 121)]
+E9A8BA2E-81E8-4BB1-81E2-092FA21AD70A 1001 packets, 988 eligible, 0 peaks, top intervals (ms, count) []
+EA1A231F-1F6A-4187-A662-C560D804503F 61039 packets, 61026 eligible, 3483 peaks, top intervals (ms, count) [(90, 2655), (180, 243), (560, 114), (470, 100)]
+All checks passed.
