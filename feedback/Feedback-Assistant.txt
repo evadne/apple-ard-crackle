@@ -1,0 +1,44 @@
+High Performance Screen Sharing audio crackles when the macOS tap reads past the latest source write
+
+Summary
+
+On macOS 27.3 (26C62) we observed repeatable stereo audio discontinuities in some High Performance screen-sharing sessions. A sender-side timing rule predicted all 1,294 detected defects across 5,444 eligible packets in three trace windows, with no false positives or misses. In a separate clean startup, the same settings produced no negative margins and no defects in 988 eligible packets.
+
+Please route to the macOS Screen Sharing / AVConference and Core Audio HAL teams. Please check the initial read lead and converted audio availability in the system audio tap used by avconferenced.
+
+Environment
+
+Sender: Attache, Macmini9,1, macOS 27.3 (26C62), built-in speaker, stereo 44,100 Hz, 128-frame source mixer callbacks. Source already playing a low-level 997 Hz stereo tone when the session began.
+Receiver: Packet, iPad diagnostic client for ARD High Performance. AAC-ELD stereo, 48,000 Hz, 480 frames per packet. Direct decode was measured before application gain, buffering, varispeed or device output. The diagnostic did not play through an iPad speaker.
+First traced incident: 22 December 2026, 21:38:10 GMT. Clean comparison: 21:50:02 GMT the same day.
+
+Steps to reproduce
+
+1. For a deterministic check of the recorded failure, extract the evidence kit and run python3 replay.py in its root. It uses the included sender events and receiver measurements. No account, device or third-party library is needed.
+2. For a live test, use an authorised High Performance screen-sharing setup. Set the sender's idle built-in output to stereo 44,100 Hz in Audio MIDI Setup. From the extracted root run ./reproducer/build.sh then .build/Source --play 900. Verify 128-frame callbacks. Keep it running between sessions.
+3. Connect to the active test desktop using High Performance with audio. Check the decoded tone. If clean, end only the session after ten seconds and repeat. Preserve any affected session. Capture short S0x2104 traces around startup and during sustained crackle. Compare a separate clean startup.
+4. Inspect the tap read and write ends in the same clock domain. See reproducer/README.md for a short trace checker. We used an instrumented iPad receiver. Apple's Screen Sharing app on a second Mac is a proposed way to exercise the sender, not an independently confirmed receiver configuration.
+
+Expected
+
+Steady tone. Every successful read of ongoing non-silent audio should be backed through the exclusive end of its requested range.
+
+Actual
+
+The affected session produced 14,502 detected peaks across 61,018 consecutive audio packets and remained affected for the full 610 seconds after detection. There were no packet index or RTP timestamp gaps. The traced session had frequent 20 and 70 ms spacings. A separate affected session with the same source settings showed primarily 90 ms spacings.
+
+The sender wrote 139 or 140 converted frames per source cycle and requested 480 per read. Define margin as the exclusive end of the most recent logged write minus the requested exclusive read end. It ranged from -37 to +108 frames in the affected captures, median +36. The clean control ranged from +5 to +149, median +77. The medians differed by 0.85 ms.
+
+A concrete example at 21:38:10.790723 GMT shows a read ending at 8,104 when the last write ended at 8,080. The next source work began about 76.5 microseconds after read completion. Packet 61115 had its largest error at decoded sample 216, exactly 24 samples before the common edge at 240.
+
+We fixed the affected packet mapping before obtaining its per-packet CSV. The two later windows independently matched 1,019 of 1,019 defects. Each peak was within one sample of the predicted leading or trailing edge, with the common offset calibrated only on startup. In 1,104 of the 1,294 matched cases, the next source client work began after the read completed. The remaining writes may overlap the reads. All 38 reads with exactly zero margin were clean.
+
+Request
+
+Please inspect the requested and actually available intervals at the instant of the tap read, the writer's publication time after conversion, the startup safety and synchronisation offsets, and the returned PCM before encoding. Can the tap return success with an uncovered tail when the endpoint runs ahead of the converted source? Why does the initial effective margin differ between fresh sessions?
+
+The trace records completion events. We did not directly observe the internal ring boundary or the tap's returned samples. A zero-filled tail is consistent with the observed edge positions. Which component chooses the unsafe starting margin remains open.
+
+Attachments
+
+The evidence kit includes a runnable replay, an isolated sender stimulus, the exact filtered event exports, per-packet decoder measurements, prediction notes, a comparison plot and a printable brief. The original native traces are in a separate optional archive with matching SHA-256 values. No contemporaneous sysdiagnose is included.
