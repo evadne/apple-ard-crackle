@@ -22,7 +22,7 @@ The replay reads original events and per-packet measurements. It checks continui
 
 ## Report the issue
 
-Use the [Feedback Assistant draft](feedback/Feedback-Assistant.txt) with the [filing notes](feedback/README.md). The [campaign copy](Campaign.md) explains why a 90 ms click can arise in a stream of 10 ms packets. Review the [release inventory](docs/release.md) before distributing files. This project records the evidence behind the report. No Feedback ID has been assigned here.
+Use the [Feedback Assistant draft](feedback/Feedback-Assistant.txt) with the [filing notes](feedback/README.md). The [campaign copy](Campaign.md) explains why a 90 ms click can arise in a stream of 10 ms packets. The [release policy](docs/release.md) keeps native traces exclusive to Apple and lab logs private. This project records the evidence behind the report. Apple correspondence and filing identifiers are kept privately.
 
 ## Maintain the kit
 
